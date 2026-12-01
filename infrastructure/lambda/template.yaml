@@ -1328,7 +1328,7 @@ Resources:
 
   SaveAddressTsFunctionPermission:
     Type: AWS::Lambda::Permission
-    Condition: IsDevEnvironment
+    Condition: IsDevBuildEnvironment
     Properties:
       Action: lambda:InvokeFunction
       FunctionName: !Ref SaveAddressTsFunction.Alias
