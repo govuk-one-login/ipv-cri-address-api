@@ -1649,6 +1649,92 @@ Resources:
             Period: 300
             Stat: Sum
 
+  PublicApi4xxRateAnomalyAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: DeployAlarms
+    Properties:
+      AlarmName: !Sub "${AWS::StackName}-${Environment}-AddressPublicApi-4xx-rate-anomaly"
+      AlarmDescription: !Sub "(Trial Alarm - No Actions) Address ${Environment} Public API Gateway 4XX error rate is anomalously high"
+      EvaluationPeriods: 3
+      DatapointsToAlarm: 2
+      ComparisonOperator: GreaterThanUpperThreshold
+      TreatMissingData: notBreaching
+      ThresholdMetricId: publicAnomalyBand
+      Metrics:
+        - Id: publicApi4xxErrors
+          MetricStat:
+            Metric:
+              Namespace: AWS/ApiGateway
+              MetricName: 4XXError
+              Dimensions:
+                - Name: ApiName
+                  Value: !Sub "${AWS::StackName}-PublicAddressApi"
+            Period: 300
+            Stat: Sum
+          ReturnData: false
+        - Id: publicApiInvocations
+          MetricStat:
+            Metric:
+              Namespace: AWS/ApiGateway
+              MetricName: Count
+              Dimensions:
+                - Name: ApiName
+                  Value: !Sub "${AWS::StackName}-PublicAddressApi"
+            Period: 300
+            Stat: Sum
+          ReturnData: false
+        - Id: public4xxErrorRate
+          Expression: "IF(publicApiInvocations > 0, (publicApi4xxErrors / publicApiInvocations) * 100, 0)"
+          Label: Public API 4XX Error Rate
+          ReturnData: true
+        - Id: publicAnomalyBand
+          Expression: ANOMALY_DETECTION_BAND(public4xxErrorRate, 2)
+          Label: Public API 4XX Anomaly Band
+          ReturnData: true
+
+  PrivateApi4xxRateAnomalyAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: DeployAlarms
+    Properties:
+      AlarmName: !Sub "${AWS::StackName}-${Environment}-AddressPrivateApi-4xx-rate-anomaly"
+      AlarmDescription: !Sub "(Trial Alarm - No Actions) Address ${Environment} Private API Gateway 4XX error rate is anomalously high"
+      EvaluationPeriods: 3
+      DatapointsToAlarm: 2
+      ComparisonOperator: GreaterThanUpperThreshold
+      TreatMissingData: notBreaching
+      ThresholdMetricId: privateAnomalyBand
+      Metrics:
+        - Id: privateApi4xxErrors
+          MetricStat:
+            Metric:
+              Namespace: AWS/ApiGateway
+              MetricName: 4XXError
+              Dimensions:
+                - Name: ApiName
+                  Value: !Sub "${AWS::StackName}-PrivateAddressApi"
+            Period: 300
+            Stat: Sum
+          ReturnData: false
+        - Id: privateApiInvocations
+          MetricStat:
+            Metric:
+              Namespace: AWS/ApiGateway
+              MetricName: Count
+              Dimensions:
+                - Name: ApiName
+                  Value: !Sub "${AWS::StackName}-PrivateAddressApi"
+            Period: 300
+            Stat: Sum
+          ReturnData: false
+        - Id: private4xxErrorRate
+          Expression: "IF(privateApiInvocations > 0, (privateApi4xxErrors / privateApiInvocations) * 100, 0)"
+          Label: Private API 4XX Error Rate
+          ReturnData: true
+        - Id: privateAnomalyBand
+          Expression: ANOMALY_DETECTION_BAND(private4xxErrorRate, 2)
+          Label: Private API 4XX Anomaly Band
+          ReturnData: true
+
   PostcodeLookupFunctionCanaryErrors:
     Type: AWS::CloudWatch::Alarm
     Condition: UseCanaryDeploymentAlarms
