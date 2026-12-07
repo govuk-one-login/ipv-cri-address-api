@@ -69,7 +69,6 @@ Conditions:
   IsNotDevEnvironment: !Not [!Condition IsDevEnvironment]
   IsDevBuildEnvironment:
     !Or [!Equals [!Ref Environment, build], !Condition IsDevEnvironment]
-  IsNotDevBuildEnvironment: !Not [!Condition IsDevBuildEnvironment]
   CreateOAuthSSMParam: !And
     - !Not [!Condition IsLocalDevEnvironment]
     - !Not [!Condition IsProdEnvironment]
@@ -349,10 +348,6 @@ Resources:
           - UseOAuthCommonTables
           - !Ref AWS::NoValue
           - true
-        CSLSDestinationArn: !If
-          - IsNotDevBuildEnvironment
-          - arn:aws:logs:eu-west-2:885513274347:destination:csls_cw_logs_destination_prodpython
-          - !Ref AWS::NoValue
         CriIdentifier: !Ref CriIdentifier
         CriAudience: !FindInMap [EnvironmentConfiguration, !Ref Environment, BaseURL]
         CriVcIssuer: !FindInMap [EnvironmentConfiguration, !Ref Environment, BaseURL]
@@ -507,27 +502,11 @@ Resources:
       LogGroupName: !Sub /aws/apigateway/${AWS::StackName}-${PublicAddressApi}-public-AccessLogs
       RetentionInDays: 365
 
-  PublicAddressApiAccessLogGroupSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsNotDevBuildEnvironment
-    Properties:
-      DestinationArn: "arn:aws:logs:eu-west-2:885513274347:destination:csls_cw_logs_destination_prodpython"
-      FilterPattern: ""
-      LogGroupName: !Ref PublicAddressApiAccessLogGroup
-
   PrivateAddressApiAccessLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub /aws/apigateway/${AWS::StackName}-${PrivateAddressApi}-private-AccessLogs
       RetentionInDays: 365
-
-  PrivateAddressApiAccessLogGroupSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsNotDevBuildEnvironment
-    Properties:
-      DestinationArn: "arn:aws:logs:eu-west-2:885513274347:destination:csls_cw_logs_destination_prodpython"
-      FilterPattern: ""
-      LogGroupName: !Ref PrivateAddressApiAccessLogGroup
 
   PostcodeLookupFunction:
     Type: AWS::Serverless::Function
@@ -626,14 +605,6 @@ Resources:
     Properties:
       LogGroupName: !Sub "/aws/lambda/${PostcodeLookupFunction}"
       RetentionInDays: 365
-
-  PostcodeLookupFunctionLogsSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsNotDevBuildEnvironment
-    Properties:
-      DestinationArn: "arn:aws:logs:eu-west-2:885513274347:destination:csls_cw_logs_destination_prodpython"
-      FilterPattern: ""
-      LogGroupName: !Ref PostcodeLookupFunctionLogGroup
 
   AddressFunction:
     Type: AWS::Serverless::Function
@@ -763,14 +734,6 @@ Resources:
       LogGroupName: !Sub "/aws/lambda/${SaveAddressTsFunction}"
       RetentionInDays: 365
 
-  AddressFunctionLogsSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsNotDevBuildEnvironment
-    Properties:
-      DestinationArn: "arn:aws:logs:eu-west-2:885513274347:destination:csls_cw_logs_destination_prodpython"
-      FilterPattern: ""
-      LogGroupName: !Ref AddressFunctionLogGroup
-
   IssueCredentialFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -844,14 +807,6 @@ Resources:
       LogGroupName: !Sub "/aws/lambda/${IssueCredentialFunction}"
       RetentionInDays: 365
 
-  IssueCredentialFunctionLogsSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsNotDevBuildEnvironment
-    Properties:
-      DestinationArn: "arn:aws:logs:eu-west-2:885513274347:destination:csls_cw_logs_destination_prodpython"
-      FilterPattern: ""
-      LogGroupName: !Ref IssueCredentialFunctionLogGroup
-
   GetAddressesFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -918,14 +873,6 @@ Resources:
     Properties:
       LogGroupName: !Sub "/aws/lambda/${GetAddressesFunction}"
       RetentionInDays: 365
-
-  GetAddressesFunctionLogsSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsNotDevBuildEnvironment
-    Properties:
-      DestinationArn: "arn:aws:logs:eu-west-2:885513274347:destination:csls_cw_logs_destination_prodpython"
-      FilterPattern: ""
-      LogGroupName: !Ref GetAddressesFunctionLogGroup
 
   PostcodeLookupTsFunction:
     Type: AWS::Serverless::Function
@@ -1033,14 +980,6 @@ Resources:
     Properties:
       LogGroupName: !Sub "/aws/lambda/${PostcodeLookupTsFunction}"
       RetentionInDays: 365
-
-  PostcodeLookupTsFunctionLogsSubscriptionFilterCSLS:
-    Type: AWS::Logs::SubscriptionFilter
-    Condition: IsNotDevBuildEnvironment
-    Properties:
-      DestinationArn: "arn:aws:logs:eu-west-2:885513274347:destination:csls_cw_logs_destination_prodpython"
-      FilterPattern: ""
-      LogGroupName: !Ref PostcodeLookupTsFunctionLogGroup
 
   HealthcheckFunction:
     Type: AWS::Serverless::Function
