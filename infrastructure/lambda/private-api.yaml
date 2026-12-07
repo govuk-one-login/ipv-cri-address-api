@@ -327,11 +327,6 @@ paths:
     get:
       parameters:
         - $ref: "#/components/parameters/SessionIdHeaderWithDash"
-        - $ref: "#/components/parameters/RedirectUri"
-        - $ref: "#/components/parameters/ClientId"
-        - $ref: "#/components/parameters/ResponseType"
-        - $ref: "#/components/parameters/Scope"
-        - $ref: "#/components/parameters/State"
       responses:
         "200":
           description: "200 response"
@@ -419,37 +414,6 @@ components:
       in: header
       description: An encoded header sent by the FE containing info about request origin
       required: false
-      schema:
-        type: string
-    RedirectUri:
-      name: redirect_uri
-      in: query
-      required: true
-      schema:
-        format: "uri"
-        type: string
-    ClientId:
-      name: client_id
-      in: query
-      required: true
-      schema:
-        type: string
-    ResponseType:
-      name: response_type
-      in: query
-      required: true
-      schema:
-        type: string
-    Scope:
-      name: scope
-      in: query
-      required: true
-      schema:
-        type: string
-    State:
-      name: state
-      in: query
-      required: true
       schema:
         type: string
   schemas:
