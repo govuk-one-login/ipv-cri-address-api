@@ -1292,6 +1292,7 @@ Resources:
 
   AddressLambdaErrors:
     Type: AWS::CloudWatch::Alarm
+    Condition: DeployAlarms
     Properties:
       AlarmDescription: !Sub
         - "Address ${Environment} lambda errors. Runbook: ${SupportManualURL}"
@@ -1513,6 +1514,7 @@ Resources:
 
   SessionLambdaNoMatchingEncryptionKeyAlarm:
     Type: AWS::CloudWatch::Alarm
+    Condition: DeployAlarms
     Properties:
       AlarmName: !Sub "${AWS::StackName}-${Environment}-SessionLambdaNoMatchingEncryptionKeyAlarm"
       AlarmDescription: !Sub
@@ -1541,6 +1543,7 @@ Resources:
 
   AddressAPIGW5XXErrors:
     Type: AWS::CloudWatch::Alarm
+    Condition: DeployAlarms
     Properties:
       AlarmDescription: !Sub
         - "Address ${Environment} API Gateway 5XX errors. Runbook: ${SupportManualURL}"
